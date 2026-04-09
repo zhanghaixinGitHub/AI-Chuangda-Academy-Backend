@@ -1,0 +1,298 @@
+openapi: 3.0.3
+info:
+  title: AI创达学堂 API Contract
+  version: 1.0.0
+  description: 轻量本地化部署版本的核心接口契约（前后台共用）
+servers:
+  - url: http://localhost:8080/api
+tags:
+  - name: Auth
+  - name: AI
+  - name: Learning
+  - name: Knowledge
+  - name: Admin
+paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: 用户登录
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: 登录成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+  /ai/assistant/ask:
+    post:
+      tags: [AI]
+      summary: AI助教问答
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiAskRequest'
+      responses:
+        '200':
+          description: 问答成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiAskResponse'
+  /ai/assistant/history:
+    get:
+      tags: [AI]
+      summary: AI会话历史
+      parameters:
+        - in: query
+          name: userId
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: 历史结果
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AiHistoryItem'
+  /ai/assistant/recommendations:
+    get:
+      tags: [AI]
+      summary: AI个性化推荐
+      parameters:
+        - in: query
+          name: userId
+          schema:
+            type: string
+          required: true
+        - in: query
+          name: focus
+          schema:
+            type: string
+          required: false
+      responses:
+        '200':
+          description: 推荐结果
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AiRecommendationItem'
+  /ai/search/courses:
+    get:
+      tags: [AI]
+      summary: 语义化课程搜索
+      parameters:
+        - in: query
+          name: q
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: 搜索结果
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CourseCard'
+  /learning/tasks:
+    get:
+      tags: [Learning]
+      summary: 获取我的学习任务
+      responses:
+        '200':
+          description: 任务列表
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LearningTaskItem'
+  /learning/progress:
+    post:
+      tags: [Learning]
+      summary: 上报学习进度（幂等）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProgressUpsertRequest'
+      responses:
+        '200':
+          description: 上报成功
+  /knowledge/docs:
+    get:
+      tags: [Knowledge]
+      summary: 知识文档检索
+      parameters:
+        - in: query
+          name: keyword
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 文档列表
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/KnowledgeDocItem'
+  /admin/dashboard/summary:
+    get:
+      tags: [Admin]
+      summary: 后台运营汇总指标
+      responses:
+        '200':
+          description: 统计信息
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminDashboardSummary'
+components:
+  schemas:
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        userId:
+          type: string
+        roleCodes:
+          type: array
+          items:
+            type: string
+    AiAskRequest:
+      type: object
+      required: [question, scene, userId]
+      properties:
+        userId:
+          type: string
+        question:
+          type: string
+        scene:
+          type: string
+          enum: [QNA, SEARCH, RECOMMEND]
+    AiAskResponse:
+      type: object
+      properties:
+        answer:
+          type: string
+        sources:
+          type: array
+          items:
+            type: string
+        recommendations:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiRecommendationItem'
+        historySize:
+          type: integer
+    AiHistoryItem:
+      type: object
+      properties:
+        scene:
+          type: string
+        question:
+          type: string
+        answer:
+          type: string
+        createdAt:
+          type: string
+    AiRecommendationItem:
+      type: object
+      properties:
+        courseId:
+          type: string
+        courseName:
+          type: string
+        reason:
+          type: string
+        score:
+          type: number
+    CourseCard:
+      type: object
+      properties:
+        courseId:
+          type: string
+        courseName:
+          type: string
+        category:
+          type: string
+        difficulty:
+          type: string
+    LearningTaskItem:
+      type: object
+      properties:
+        taskId:
+          type: string
+        taskName:
+          type: string
+        taskType:
+          type: string
+        deadline:
+          type: string
+          format: date-time
+        progressPercent:
+          type: integer
+    ProgressUpsertRequest:
+      type: object
+      required: [taskId, courseId, progressPercent, idempotencyKey]
+      properties:
+        taskId:
+          type: string
+        courseId:
+          type: string
+        chapterId:
+          type: string
+        progressPercent:
+          type: integer
+          minimum: 0
+          maximum: 100
+        learnedSeconds:
+          type: integer
+        idempotencyKey:
+          type: string
+    KnowledgeDocItem:
+      type: object
+      properties:
+        docId:
+          type: string
+        title:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+    AdminDashboardSummary:
+      type: object
+      properties:
+        userCount:
+          type: integer
+        activeUserCount:
+          type: integer
+        learnedHours:
+          type: number
+        completionRate:
+          type: number

@@ -1,0 +1,35 @@
+﻿---
+description: Project Development Guidelines
+globs: ["**/*"]
+alwaysApply: true
+---
+# workSpace02 Development Guidelines
+
+Auto-generated from all feature plans. Last updated: 2026-04-06
+
+## Active Technologies
+
+- Java 21（后端）、TypeScript + Vue 3（前端） + Spring Boot、Spring AI、Spring Security、MyBatis-Plus、Caffeine、SQLite/H2、Vue3、Vite、Pinia、Element Plus、ECharts (001-ai-learning-platform)
+
+## Project Structure
+
+```text
+backend/
+frontend/
+tests/
+```
+
+## Commands
+
+npm test; npm run lint
+
+## Code Style
+
+Java 21（后端）、TypeScript + Vue 3（前端）: Follow standard conventions
+
+## Recent Changes
+
+- 001-ai-learning-platform: Added Java 21（后端）、TypeScript + Vue 3（前端） + Spring Boot、Spring AI、Spring Security、MyBatis-Plus、Caffeine、SQLite/H2、Vue3、Vite、Pinia、Element Plus、ECharts
+
+<!-- MANUAL ADDITIONS START -->
+<!-- MANUAL ADDITIONS END -->
